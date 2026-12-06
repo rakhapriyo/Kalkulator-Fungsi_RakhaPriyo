@@ -37,13 +37,13 @@ def minta_penjelasan_ai(materi: str, fungsi_awal: str, detail_operasi: str, hasi
 
         2. Sajikan penyelesaian menggunakan **4 Sintaks Pemecahan Masalah Matematis menurut George Polya**:
            - **Tahap 1: Memahami Masalah (*Understanding the Problem*)**
-             Identifikasi komponen yang diketahui (fungsi awal serta parameter operasi) dan nyatakan apa yang ditanyakan.
+             Identifikasi seluruh komponen yang diketahui (fungsi awal serta parameter operasi atau nilai $x$ yang disubstitusikan jika ada) dan nyatakan apa yang ditanyakan.
            - **Tahap 2: Merencanakan Penyelesaian (*Devising a Plan*)**
-             Tuliskan konsep, definisi, atau rumus dasar yang digunakan beserta strategi penyelesaiannya.
+             Tuliskan konsep, definisi, atau rumus dasar yang digunakan beserta urutan strategi penyelesaiannya.
            - **Tahap 3: Melaksanakan Rencana (*Carrying Out the Plan*)**
-             Jabarkan proses substitusi dan penyederhanaan aljabar langkah demi langkah secara rinci hingga tepat menghasilkan: {hasil_sympy}.
+             Jabarkan proses substitusi fungsi (termasuk tahap perantara jika komposisi 3 fungsi) dan penyederhanaan aljabar langkah demi langkah secara rinci. Jika soal juga meminta evaluasi pada nilai $x$ tertentu, lanjutkan dengan mensubstitusikan nilai $x$ tersebut hingga tepat menghasilkan: {hasil_sympy}.
            - **Tahap 4: Memeriksa Kembali (*Looking Back*)**
-             Lakukan verifikasi kebenaran hasil (misalnya menguji satu titik sampel pada fungsi awal dan hasil bayangannya atau memeriksa kesesuaian kurva pada grafik) serta sertakan 1 catatan singkat miskonsepsi yang perlu dihindari.
+             Lakukan verifikasi kebenaran hasil (misalnya memeriksa kesesuaian nilai dengan grafik atau menguji titik koordinat) serta sertakan 1 catatan singkat miskonsepsi yang perlu dihindari.
 
         3. Gunakan format LaTeX ($...$ untuk baris kalimat dan $$...$$ untuk persamaan terpisah) pada seluruh penulisan simbol dan rumus matematika.
         """
@@ -75,7 +75,6 @@ def jawab_pertanyaan_lanjut(
         "Transformasi Fungsi"
     )
 
-    # Susun ringkasan percakapan sebelumnya agar AI memahami konteks diskusi
     teks_riwayat = ""
     for pesan in riwayat_chat[-6:]:
         peran = "Siswa" if pesan["role"] == "user" else "Tutor Rakha"

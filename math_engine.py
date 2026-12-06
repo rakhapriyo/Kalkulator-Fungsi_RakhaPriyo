@@ -19,8 +19,8 @@ def _normalisasi_input(expr_str: str) -> str:
     if not expr_str or not expr_str.strip():
         raise ValueError("Kotak fungsi masih kosong. Silakan masukkan rumus fungsi terlebih dahulu.")
 
-    # Hapus awalan seperti 'f(x) =', 'g(x) =', atau 'y =' jika siswa ikut mengetiknya
-    teks = re.sub(r'^\s*(?:[fg]\s*\(\s*x\s*\)|y)\s*=\s*', '', expr_str.strip(), flags=re.IGNORECASE)
+    # Hapus awalan seperti 'f(x) =', 'g(x) =', 'h(x) =', atau 'y =' jika ikut diketik
+    teks = re.sub(r'^\s*(?:[fgh]\s*\(\s*x\s*\)|y)\s*=\s*', '', expr_str.strip(), flags=re.IGNORECASE)
 
     # Ubah pangkat Unicode (x², x³, dst.) menjadi sintaks pangkat
     peta_pangkat = {
@@ -65,27 +65,123 @@ def parse_fungsi(expr_str: str):
             "Format fungsi belum terbaca. Pastikan tanda kurung pada pecahan atau akar sudah lengkap (lihat Panduan Penulisan)."
         )
 
-def hitung_komposisi(f_str: str, g_str: str, jenis: str) -> dict:
-    """Menghitung fungsi komposisi beserta bentuk LaTeX-nya."""
+def parse_nilai_x(val_str: str):
+    """Mengubah input nilai x (misal 3, -5, 1/2, 0,5) menjadi konstanta simbolik SymPy."""
+    if not val_str or not val_str.strip():
+        raise ValueError("Masukkan nilai x terlebih dahulu (contoh: 3 atau -5).")
+    teks_bersih = _normalisasi_input(val_str)
+    local_dict = {'sqrt': sp.sqrt, 'pi': sp.pi, 'e': sp.E}
+    try:
+        nilai_expr = parse_expr(teks_bersih, local_dict=local_dict, transformations=TRANSFORMATIONS)
+    except Exception:
+        raise ValueError("Nilai x tidak valid. Masukkan bilangan seperti 3, -5, 1/2, atau 0,5.")
+    if nilai_expr.free_symbols:
+        raise ValueError("Nilai x harus berupa bilangan konstanta (bukan variabel).")
+    return sp.simplify(nilai_expr)
+
+def evaluasi_hasil_pada_x(eksplisit_list: list, implisit_expr=None, nilai_x_str: str = "") -> dict:
+    """Mengevaluasi hasil fungsi eksplisit maupun kurva implisit pada x = a."""
+    a_expr = parse_nilai_x(nilai_x_str)
+    a_float = float(sp.N(a_expr)) if a_expr.is_real and a_expr.is_finite else None
+
+    kandidat_y = []
+    if eksplisit_list and len(eksplisit_list) > 0:
+        for expr_y in eksplisit_list:
+            kandidat_y.append(sp.simplify(expr_y.subs(x, a_expr)))
+    elif implisit_expr is not None:
+        pers_y = sp.simplify(implisit_expr.subs(x, a_expr))
+        try:
+            sol_y = sp.solve(pers_y, y)
+            kandidat_y = [sp.simplify(s) for s in sol_y]
+        except Exception:
+            kandidat_y = []
+
+    daftar_nilai = []
+    ringkasan_items = []
+
+    for val in kandidat_y:
+        if val.is_finite is False or val in [sp.zoo, sp.oo, -sp.oo, sp.nan]:
+            daftar_nilai.append({
+                "y_expr": val,
+                "y_latex": r"\text{Tidak terdefinisi (pembagian dengan nol)}",
+                "y_float": None,
+                "status": "undefined"
+            })
+            ringkasan_items.append("Tidak terdefinisi")
+        elif val.is_real is False:
+            daftar_nilai.append({
+                "y_expr": val,
+                "y_latex": f"{sp.latex(val)} \\; (\\text{{bukan bilangan real}})",
+                "y_float": None,
+                "status": "complex"
+            })
+            ringkasan_items.append(f"{sp.latex(val)} (bukan bilangan real)")
+        else:
+            y_flt = float(sp.N(val))
+            daftar_nilai.append({
+                "y_expr": val,
+                "y_latex": sp.latex(val),
+                "y_float": y_flt,
+                "status": "real"
+            })
+            ringkasan_items.append(sp.latex(val))
+
+    return {
+        "x_expr": a_expr,
+        "x_latex": sp.latex(a_expr),
+        "x_float": a_float,
+        "daftar_nilai": daftar_nilai,
+        "ringkasan_teks": " atau ".join(ringkasan_items) if ringkasan_items else "Tidak memiliki penyelesaian real"
+    }
+
+def hitung_komposisi(f_str: str, g_str: str, jenis: str, h_str: str = None) -> dict:
+    """Menghitung fungsi komposisi 2 fungsi maupun 3 fungsi beserta bentuk LaTeX-nya."""
     f_expr = parse_fungsi(f_str)
     g_expr = parse_fungsi(g_str)
+    h_expr = parse_fungsi(h_str) if h_str is not None else None
 
-    if jenis == "(f ∘ g)(x)":
-        hasil = sp.simplify(f_expr.subs(x, g_expr))
-        notasi = f"f(g(x)) = f({sp.latex(g_expr)})"
-    elif jenis == "(g ∘ f)(x)":
-        hasil = sp.simplify(g_expr.subs(x, f_expr))
-        notasi = f"g(f(x)) = g({sp.latex(f_expr)})"
-    elif jenis == "(f ∘ f)(x)":
-        hasil = sp.simplify(f_expr.subs(x, f_expr))
-        notasi = f"f(f(x)) = f({sp.latex(f_expr)})"
+    peta_fungsi = {"f": f_expr, "g": g_expr}
+    if h_expr is not None:
+        peta_fungsi["h"] = h_expr
+
+    # Ekstrak urutan huruf fungsi dari notasi seperti '(f ∘ g ∘ h)(x)' -> ['f', 'g', 'h']
+    bagian_kiri = jenis.split("(x)")[0]
+    urutan = [huruf.strip() for huruf in bagian_kiri.strip("() ").split("∘")]
+
+    if len(urutan) == 2:
+        luar, dalam = urutan[0], urutan[1]
+        expr_luar = peta_fungsi[luar]
+        expr_dalam = peta_fungsi[dalam]
+        hasil = sp.simplify(expr_luar.subs(x, expr_dalam))
+        notasi = f"{luar}({dalam}(x)) = {luar}\\left({sp.latex(expr_dalam)}\\right)"
+        tahap_antara = None
+
+    elif len(urutan) == 3:
+        f1, f2, f3 = urutan[0], urutan[1], urutan[2]
+        expr_1, expr_2, expr_3 = peta_fungsi[f1], peta_fungsi[f2], peta_fungsi[f3]
+
+        # Tahap 1: Komposisi dua fungsi bagian dalam (f2 ∘ f3)(x) = f2(f3(x))
+        komp_dalam = sp.simplify(expr_2.subs(x, expr_3))
+        tahap_antara = (
+            f"({f2} \\circ {f3})(x) = {f2}({f3}(x)) = "
+            f"{f2}\\left({sp.latex(expr_3)}\\right) = {sp.latex(komp_dalam)}"
+        )
+
+        # Tahap 2: Substitusi hasil komposisi dalam ke fungsi terluar f1
+        hasil = sp.simplify(expr_1.subs(x, komp_dalam))
+        notasi = (
+            f"{f1}({f2}({f3}(x))) = "
+            f"{f1}\\left({f2}\\left({sp.latex(expr_3)}\\right)\\right) = "
+            f"{f1}\\left({sp.latex(komp_dalam)}\\right)"
+        )
     else:
-        hasil = sp.simplify(g_expr.subs(x, g_expr))
-        notasi = f"g(g(x)) = g({sp.latex(g_expr)})"
+        raise ValueError("Format komposisi fungsi tidak dikenali.")
 
     return {
         "f_latex": sp.latex(f_expr),
         "g_latex": sp.latex(g_expr),
+        "h_latex": sp.latex(h_expr) if h_expr is not None else None,
+        "tahap_antara_latex": tahap_antara,
         "notasi_latex": notasi,
         "hasil_expr": hasil,
         "hasil_latex": sp.latex(hasil)

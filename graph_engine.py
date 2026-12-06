@@ -21,10 +21,12 @@ def buat_grafik_fungsi(
     hasil_eksplisit: list = None,
     hasil_implisit=None,
     g_expr=None,
+    h_expr=None,
     label_awal: str = "Fungsi Awal f(x)",
     label_hasil: str = "Hasil Operasi",
     garis_referensi: dict = None,
     titik_pusat: tuple = None,
+    titik_evaluasi: list = None,
     rentang: int = 10
 ) -> go.Figure:
     """Membuat grafik interaktif Plotly untuk fungsi awal, hasil, dan elemen bantu."""
@@ -50,7 +52,17 @@ def buat_grafik_fungsi(
             line=dict(color="#10B981", width=2, dash="dot")
         ))
 
-    # 3. Plot Hasil Operasi
+    # 3. Plot Fungsi Ketiga h(x) jika ada (untuk Komposisi 3 Fungsi)
+    if h_expr is not None:
+        y_h = _evaluasi_eksplisit(h_expr, x_vals)
+        fig.add_trace(go.Scatter(
+            x=x_vals, y=y_h,
+            mode="lines",
+            name="Fungsi h(x)",
+            line=dict(color="#8B5CF6", width=2, dash="dashdot")
+        ))
+
+    # 4. Plot Hasil Operasi
     if hasil_eksplisit and len(hasil_eksplisit) > 0:
         for idx, expr_h in enumerate(hasil_eksplisit, start=1):
             nama_kurva = label_hasil if len(hasil_eksplisit) == 1 else f"{label_hasil} (Cabang {idx})"
@@ -81,7 +93,7 @@ def buat_grafik_fungsi(
             showlegend=True
         ))
 
-    # 4. Garis Referensi / Cermin
+    # 5. Garis Referensi / Cermin
     if garis_referensi:
         tipe = garis_referensi.get("tipe")
         nilai = garis_referensi.get("nilai", 0)
@@ -107,7 +119,7 @@ def buat_grafik_fungsi(
                 line=dict(color="#6B7280", width=1.5, dash="dot")
             ))
 
-    # 5. Titik Pusat Rotasi atau Dilatasi
+    # 6. Titik Pusat Rotasi atau Dilatasi
     if titik_pusat is not None:
         px, py = titik_pusat
         fig.add_trace(go.Scatter(
@@ -118,6 +130,18 @@ def buat_grafik_fungsi(
             textposition="top right",
             marker=dict(color="#D97706", size=10, symbol="x")
         ))
+
+    # 7. Titik Koordinat Hasil Evaluasi Nilai x = a
+    if titik_evaluasi:
+        for idx, (ex, ey, elabel) in enumerate(titik_evaluasi, start=1):
+            fig.add_trace(go.Scatter(
+                x=[ex], y=[ey],
+                mode="markers+text",
+                name=f"Titik Evaluasi {elabel}" if len(titik_evaluasi) == 1 else f"Titik Evaluasi {idx} {elabel}",
+                text=[elabel],
+                textposition="top center",
+                marker=dict(color="#111827", size=11, symbol="diamond", line=dict(color="#F59E0B", width=2))
+            ))
 
     fig.update_layout(
         title="Visualisasi Grafik Interaktif",
