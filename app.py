@@ -14,8 +14,8 @@ from graph_engine import buat_grafik_fungsi
 from ai_tutor import minta_penjelasan_ai, jawab_pertanyaan_lanjut
 
 st.set_page_config(
-    page_title="Kalkulator Transformasi Fungsi — Pendidikan Matematika UIN SGD",
-    page_icon="📈",
+    page_title="Kalkulator Penyelesaian Fungsi dan Transformasi — Pendidikan Matematika UIN SGD",
+    page_icon="🎓",
     layout="wide"
 )
 
@@ -83,7 +83,7 @@ def terapkan_tema_uin_sgd():
         }
 
         .kop-logo {
-            width: 84px;
+            width: 88px;
             height: auto;
             flex-shrink: 0;
             object-fit: contain;
@@ -118,6 +118,21 @@ def terapkan_tema_uin_sgd():
             margin: 4px 0 0 0;
         }
 
+        .kop-visi {
+            font-size: clamp(0.78rem, 1.35vw, 0.92rem);
+            font-weight: 500;
+            color: #334155;
+            margin: 6px auto 0 auto;
+            max-width: 740px;
+            line-height: 1.4;
+        }
+
+        .kop-visi em {
+            font-style: italic;
+            color: var(--uin-biru-tua);
+            font-weight: 600;
+        }
+
         .kop-garis-ganda {
             margin-top: 12px;
             border-top: 3px solid var(--uin-hijau);
@@ -147,6 +162,27 @@ def terapkan_tema_uin_sgd():
             color: #E6F4EA !important;
             font-size: clamp(0.88rem, 1.5vw, 1.02rem) !important;
             margin: 0 !important;
+        }
+
+        /* Kotak Kata Bijak Integrasi di Sidebar */
+        .kotak-integrasi-sidebar {
+            background: linear-gradient(180deg, #FFFFFF 0%, #EBF4FC 100%);
+            border-left: 4px solid var(--uin-hijau);
+            border-top: 1px solid #CDE5D7;
+            border-right: 1px solid #CDE5D7;
+            border-bottom: 1px solid #CDE5D7;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 10px;
+            font-size: 0.86rem;
+            line-height: 1.55;
+            color: #1E293B;
+            box-shadow: 0 1px 4px rgba(0, 104, 55, 0.05);
+        }
+
+        .kotak-integrasi-sidebar em {
+            color: var(--uin-biru-tua);
+            font-weight: 600;
         }
 
         /* Keterbacaan teks & heading di Laptop maupun HP */
@@ -201,7 +237,7 @@ def terapkan_tema_uin_sgd():
             border-color: var(--uin-biru-tua) !important;
         }
 
-        /* Kotak Notifikasi Hasil (Hijau & Biru UIN) */
+        /* Kotak Notifikasi Hasil */
         div[data-testid="stAlert"] {
             border-radius: 8px;
             font-size: 0.98rem;
@@ -219,6 +255,9 @@ def terapkan_tema_uin_sgd():
             .kop-surat-container {
                 padding: 14px 12px 12px 12px;
             }
+            .kop-visi {
+                font-size: 0.76rem;
+            }
             .judul-aplikasi-box {
                 padding: 14px 16px;
                 text-align: center;
@@ -233,7 +272,7 @@ def terapkan_tema_uin_sgd():
     )
 
 def render_kop_dan_header():
-    """Menampilkan kop surat resmi Program Studi Pendidikan Matematika UIN SGD Bandung."""
+    """Menampilkan kop surat resmi Program Studi Pendidikan Matematika UIN SGD Bandung beserta visi prodi."""
     logo_url = ambil_sumber_logo()
     st.markdown(
         f"""
@@ -245,13 +284,17 @@ def render_kop_dan_header():
                     <div class="kop-jurusan">JURUSAN PENDIDIKAN MIPA</div>
                     <div class="kop-fakultas">FAKULTAS TARBIYAH DAN KEGURUAN</div>
                     <div class="kop-univ">UIN SUNAN GUNUNG DJATI BANDUNG</div>
+                    <div class="kop-visi">
+                        &ldquo;Mewujudkan Pendidikan Matematika yang Unggul, Kompetitif, dan Inovatif melalui
+                        <em>Transformative Learning</em> Berbasis <em>Rahmatan Lil 'Alamin</em>&rdquo;
+                    </div>
                 </div>
             </div>
             <div class="kop-garis-ganda"></div>
         </div>
 
         <div class="judul-aplikasi-box">
-            <h1>📈 Kalkulator Penyelesaian Fungsi dan Transformasi</h1>
+            <h1>Kalkulator Penyelesaian Fungsi dan Transformasi</h1>
             <p>Media Pembelajaran Interaktif Matematika Wajib Fase F Kelas XI — Berbasis SymPy, Plotly &amp; Gemini AI</p>
         </div>
         """,
@@ -556,6 +599,19 @@ with st.sidebar:
         - Rikrik Nurdiansyah, M.Pd.  
         - Afifah Hayati, S.Si., M.Sc.
         """
+    )
+
+    st.markdown(
+        """
+        <div class="kotak-integrasi-sidebar">
+            &ldquo;Melalui konsep Refleksi terintegrasi Al-Qur'an Surah Al-Baqarah Ayat 112,
+            kita sebagai manusia hendaknya memiliki sifat <em>hablum minallah</em> dan
+            <em>hablum minannas</em>, bahwa setiap muslimin harus memiliki ikatan kepada Allah
+            (Refleksi Vertikal) dan ikatan kepada manusia (Refleksi Horizontal).
+            <em>Wallahu 'alam bissawwab</em>.&rdquo;
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
 # ==============================================================================
